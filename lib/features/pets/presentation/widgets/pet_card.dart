@@ -18,10 +18,10 @@ class PetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Manejo inteligente de la URL de imagen
+
     String? imageUrl = pet.imagenes.isNotEmpty ? pet.imagenes.first : null;
     
-    // Si la URL es relativa (ej: /static/...), le concatenamos la baseUrl
+
     if (imageUrl != null && !imageUrl.startsWith('http')) {
       imageUrl = '${ApiConstants.baseUrl}$imageUrl';
     }
@@ -33,7 +33,7 @@ class PetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Pet Image Header
+
           if (imageUrl != null)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -42,7 +42,7 @@ class PetCard extends StatelessWidget {
                 height: 200,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                // Manejo de errores de carga
+
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
                     height: 200,
@@ -57,7 +57,7 @@ class PetCard extends StatelessWidget {
                     ),
                   );
                 },
-                // Indicador de carga
+
                 loadingBuilder: (context, child, loadingProgress) {
                   if (loadingProgress == null) return child;
                   return Container(

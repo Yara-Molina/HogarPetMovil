@@ -1,7 +1,6 @@
 import '../../domain/entities/pet.dart';
 
-/// Feature: Pets
-/// Layer: Data (Models)
+
 class PetModel extends Pet {
   PetModel({
     super.id,

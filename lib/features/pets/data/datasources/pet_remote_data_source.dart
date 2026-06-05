@@ -4,13 +4,25 @@ import 'package:http_parser/http_parser.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../models/pet_model.dart';
 
+/// Feature: Pets
+/// Layer: Data (DataSource Interface)
+/// 
+/// Defines the low-level data access contract for Pet operations.
 abstract class PetRemoteDataSource {
+  /// Fetches the list of all pets from the remote server.
   Future<List<PetModel>> getAllPets();
+  
+  /// Registers a new pet using [multipart/form-data] to handle images.
   Future<PetModel> addPet(PetModel pet, String token, {String? imagePath});
+  
+  /// Updates an existing pet. Uses a hybrid approach (JSON or Multipart).
   Future<PetModel> updatePet(int id, PetModel pet, String token, {String? imagePath});
+  
+  /// Deletes a pet from the server by its ID.
   Future<void> deletePet(int id, String token);
 }
 
+/// Implementation of [PetRemoteDataSource] using the `http` package.
 class PetRemoteDataSourceImpl implements PetRemoteDataSource {
   final http.Client client;
   PetRemoteDataSourceImpl({required this.client});
@@ -33,6 +45,7 @@ class PetRemoteDataSourceImpl implements PetRemoteDataSource {
     
     request.headers['Authorization'] = 'Bearer $token';
     
+    // Mapping model fields to multipart fields
     request.fields['nombre'] = pet.nombre;
     request.fields['especie'] = pet.especie;
     request.fields['edad'] = pet.edad.toString();
@@ -65,7 +78,7 @@ class PetRemoteDataSourceImpl implements PetRemoteDataSource {
 
   @override
   Future<PetModel> updatePet(int id, PetModel pet, String token, {String? imagePath}) async {
-    // 1. Si no hay imagen nueva, enviamos JSON estándar (evita el error de decodificación en el backend)
+    // 1. Text-only update using JSON
     if (imagePath == null) {
       final response = await client.put(
         Uri.parse('${ApiConstants.baseUrl}${ApiConstants.mascotasEndpoint}$id'),
@@ -83,13 +96,11 @@ class PetRemoteDataSourceImpl implements PetRemoteDataSource {
       }
     }
 
-    // 2. Si hay imagen, intentamos Multipart pero refinado
+    // 2. Full update including image using Multipart
     final uri = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.mascotasEndpoint}$id');
     final request = http.MultipartRequest('PUT', uri);
     
     request.headers['Authorization'] = 'Bearer $token';
-    
-    // Solo enviamos los campos que FastAPI espera extraer
     request.fields['nombre'] = pet.nombre;
     request.fields['especie'] = pet.especie;
     request.fields['edad'] = pet.edad.toString();
